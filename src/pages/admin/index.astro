@@ -1,0 +1,397 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="관리자"
+  description="Shine's Log 관리자 대시보드"
+  containerClass="max-w-6xl"
+>
+  <!-- 1. 로그인 화면 -->
+  <section id="admin-login-view" class="mx-auto max-w-md py-8">
+    <div class="rounded-xl border border-zinc-200/80 bg-white/70 p-6 shadow-xs dark:border-zinc-800 dark:bg-zinc-900/60">
+      <h1 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+        관리자 로그인
+      </h1>
+      <p class="mt-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <code>aromia115-bhjeon/blog2</code> 저장소 권한이 있는 GitHub Fine-grained PAT를 입력해 주세요.
+        토큰은 서버로 전송되지 않으며 브라우저에만 저장됩니다.
+      </p>
+
+      <form id="login-form" class="mt-5 space-y-4">
+        <div>
+          <label for="pat-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            GitHub Personal Access Token
+          </label>
+          <div class="relative mt-1.5">
+            <input
+              id="pat-input"
+              type="password"
+              required
+              autocomplete="off"
+              placeholder="github_pat_..."
+              class="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 pr-14 text-sm text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+            />
+            <button
+              id="toggle-pat-visibility"
+              type="button"
+              class="absolute inset-y-0 right-2 px-2 text-xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200"
+            >
+              표시
+            </button>
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400">
+          <input
+            id="remember-me"
+            type="checkbox"
+            class="h-4 w-4 rounded border-zinc-300 text-blue-600 focus:ring-blue-500 dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          로그인 유지 (이 브라우저의 localStorage에 저장)
+        </label>
+
+        <p id="login-error" class="hidden rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-600 dark:bg-rose-950/50 dark:text-rose-400"></p>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="w-full rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-800 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          관리자 로그인
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- 2. 관리자 대시보드 & 에디터 -->
+  <section id="admin-app-view" class="hidden space-y-6">
+    <!-- 상단 바: 계정 정보, 배포 상태, 액션 -->
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-zinc-200/80 bg-white/70 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900/60">
+      <div class="flex flex-wrap items-center gap-3">
+        <img
+          id="admin-avatar"
+          src=""
+          alt="GitHub Avatar"
+          class="h-8 w-8 rounded-full border border-zinc-200 dark:border-zinc-700"
+        />
+        <div>
+          <div class="flex items-center gap-2">
+            <span id="admin-username" class="text-sm font-semibold text-zinc-900 dark:text-zinc-100"></span>
+            <span class="rounded bg-zinc-100 px-1.5 py-0.5 text-[11px] font-medium text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400">
+              Admin
+            </span>
+          </div>
+          <div class="mt-0.5 flex items-center gap-2 text-xs">
+            <a
+              id="deploy-status-badge"
+              href="https://github.com/aromia115-bhjeon/blog2/actions"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-600 hover:opacity-80 dark:bg-zinc-800 dark:text-zinc-300"
+            >
+              배포 상태 확인 중...
+            </a>
+            <button
+              id="refresh-deploy-btn"
+              type="button"
+              class="text-[11px] text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            >
+              새로고침
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button
+          id="nav-list-btn"
+          type="button"
+          class="hidden rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          ← 글 목록
+        </button>
+        <button
+          id="new-post-btn"
+          type="button"
+          class="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        >
+          + 새 글 작성
+        </button>
+        <button
+          id="logout-btn"
+          type="button"
+          class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        >
+          로그아웃
+        </button>
+      </div>
+    </div>
+
+    <!-- 알림 토스트 -->
+    <div
+      id="admin-toast"
+      class="hidden rounded-lg border px-4 py-2.5 text-xs font-medium"
+      role="status"
+    ></div>
+
+    <!-- 2-A. 게시글 목록 대시보드 -->
+    <div id="dashboard-panel" class="space-y-4">
+      <div class="flex flex-wrap items-center gap-3">
+        <input
+          id="filter-search"
+          type="search"
+          placeholder="제목, 태그, 파일명 검색..."
+          class="min-w-[200px] flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-100"
+        />
+        <select
+          id="filter-category"
+          class="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+        >
+          <option value="all">모든 카테고리</option>
+        </select>
+        <select
+          id="filter-status"
+          class="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm text-zinc-700 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300"
+        >
+          <option value="all">전체 상태</option>
+          <option value="published">발행글</option>
+          <option value="draft">임시저장</option>
+        </select>
+        <button
+          id="refresh-posts-btn"
+          type="button"
+          class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-800"
+        >
+          목록 새로고침
+        </button>
+      </div>
+
+      <div id="posts-loading" class="py-12 text-center text-sm text-zinc-500 dark:text-zinc-400">
+        게시글을 불러오는 중입니다...
+      </div>
+
+      <div id="posts-empty" class="hidden rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-500 dark:border-zinc-800 dark:text-zinc-400">
+        조건에 맞는 게시글이 없습니다.
+      </div>
+
+      <div id="posts-list" class="divide-y divide-zinc-200/80 overflow-hidden rounded-xl border border-zinc-200/80 bg-white/70 dark:divide-zinc-800/80 dark:border-zinc-800 dark:bg-zinc-900/50"></div>
+    </div>
+
+    <!-- 2-B. 마크다운 에디터 & 실시간 미리보기 -->
+    <div id="editor-panel" class="hidden space-y-5">
+      <!-- 임시 초안 복구 배너 -->
+      <div
+        id="draft-restore-banner"
+        class="hidden flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-300/80 bg-amber-50 px-4 py-2.5 text-xs text-amber-900 dark:border-amber-700/60 dark:bg-amber-950/40 dark:text-amber-200"
+      >
+        <span id="draft-restore-text">저장되지 않은 임시 초안이 있습니다.</span>
+        <div class="flex items-center gap-2">
+          <button
+            id="draft-restore-btn"
+            type="button"
+            class="rounded bg-amber-600 px-2.5 py-1 font-medium text-white hover:bg-amber-700"
+          >
+            복구하기
+          </button>
+          <button
+            id="draft-dismiss-btn"
+            type="button"
+            class="rounded border border-amber-400 px-2.5 py-1 hover:bg-amber-100 dark:border-amber-700 dark:hover:bg-amber-900/50"
+          >
+            무시
+          </button>
+        </div>
+      </div>
+
+      <!-- 프론트매터 입력 폼 -->
+      <div class="grid gap-4 rounded-xl border border-zinc-200/80 bg-white/70 p-4 sm:grid-cols-2 dark:border-zinc-800 dark:bg-zinc-900/50">
+        <div class="sm:col-span-2">
+          <label for="post-title" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            제목 <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="post-title"
+            type="text"
+            required
+            placeholder="글 제목을 입력하세요"
+            class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+          />
+        </div>
+
+        <div>
+          <label for="post-slug" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            슬러그 / 파일명 (.md) <span class="text-rose-500">*</span>
+          </label>
+          <input
+            id="post-slug"
+            type="text"
+            placeholder="예: 2026-12-10-my-post"
+            class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 disabled:bg-zinc-100 disabled:text-zinc-500 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100 dark:disabled:bg-zinc-900"
+          />
+          <p id="post-slug-hint" class="mt-1 text-[11px] text-zinc-400">
+            저장 경로: src/content/posts/<span id="post-slug-preview">...</span>.md
+          </p>
+        </div>
+
+        <div>
+          <label for="post-pubdate" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            발행일
+          </label>
+          <input
+            id="post-pubdate"
+            type="date"
+            class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+          />
+        </div>
+
+        <div class="sm:col-span-2">
+          <label for="post-description" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            요약 설명
+          </label>
+          <textarea
+            id="post-description"
+            rows="2"
+            placeholder="글 목록 카드와 메타 태그에 표시될 짧은 요약을 입력하세요"
+            class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+          ></textarea>
+        </div>
+
+        <div>
+          <label for="post-category" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            카테고리
+          </label>
+          <input
+            id="post-category"
+            type="text"
+            list="category-suggestions"
+            placeholder="예: 일상, 에세이, 취미"
+            class="mt-1 w-full rounded-lg border border-zinc-200 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-blue-500 focus:outline-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-100"
+          />
+          <datalist id="category-suggestions"></datalist>
+        </div>
+
+        <div>
+          <label for="post-tag-input" class="block text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            태그 (엔터 또는 쉼표로 추가)
+          </label>
+          <div class="mt-1 flex flex-wrap items-center gap-1.5 rounded-lg border border-zinc-200 bg-white px-2.5 py-1.5 focus-within:border-blue-500 dark:border-zinc-800 dark:bg-zinc-950">
+            <div id="post-tags-chips" class="flex flex-wrap gap-1.5"></div>
+            <input
+              id="post-tag-input"
+              type="text"
+              placeholder="태그 입력..."
+              class="min-w-[100px] flex-1 bg-transparent py-0.5 text-sm text-zinc-900 focus:outline-none dark:text-zinc-100"
+            />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between sm:col-span-2 pt-1">
+          <label class="inline-flex cursor-pointer items-center gap-2.5 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+            <input id="post-draft" type="checkbox" class="peer sr-only" />
+            <span class="relative h-5 w-9 rounded-full bg-zinc-300 transition-colors peer-checked:bg-amber-500 dark:bg-zinc-700 after:absolute after:left-0.5 after:top-0.5 after:h-4 after:w-4 after:rounded-full after:bg-white after:transition-transform peer-checked:after:translate-x-4"></span>
+            임시저장 (체크 시 공개 목록에서 숨김)
+          </label>
+
+          <button
+            id="save-post-btn"
+            type="button"
+            class="rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+          >
+            GitHub에 저장 & 배포
+          </button>
+        </div>
+      </div>
+
+      <!-- 2단 분할 에디터 & 실시간 미리보기 -->
+      <div class="grid gap-4 lg:grid-cols-2">
+        <!-- 좌측: 마크다운 에디터 -->
+        <div class="flex flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white/70 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div class="flex flex-wrap items-center gap-1 border-b border-zinc-200/80 bg-zinc-50/80 px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+            <button type="button" data-md-action="h2" class="md-tool-btn">H2</button>
+            <button type="button" data-md-action="h3" class="md-tool-btn">H3</button>
+            <button type="button" data-md-action="bold" class="md-tool-btn">굵게</button>
+            <button type="button" data-md-action="italic" class="md-tool-btn">기울임</button>
+            <button type="button" data-md-action="quote" class="md-tool-btn">인용구</button>
+            <button type="button" data-md-action="code" class="md-tool-btn">코드</button>
+            <button type="button" data-md-action="link" class="md-tool-btn">링크</button>
+            <button type="button" data-md-action="hr" class="md-tool-btn">구분선</button>
+            <button
+              id="upload-image-btn"
+              type="button"
+              class="ml-auto rounded border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700"
+            >
+              이미지 추가
+            </button>
+            <input id="image-file-input" type="file" accept="image/*" class="hidden" />
+          </div>
+
+          <textarea
+            id="post-body"
+            rows="22"
+            placeholder="여기에 마크다운으로 본문을 작성하세요. 이미지를 드래그 앤 드롭하거나 Ctrl+V로 바로 붙여넣을 수 있습니다."
+            class="min-h-[460px] w-full flex-1 resize-y bg-transparent p-4 font-mono text-sm leading-relaxed text-zinc-900 focus:outline-none dark:text-zinc-100"
+          ></textarea>
+        </div>
+
+        <!-- 우측: 실시간 미리보기 -->
+        <div class="flex flex-col overflow-hidden rounded-xl border border-zinc-200/80 bg-white/70 dark:border-zinc-800 dark:bg-zinc-900/50">
+          <div class="border-b border-zinc-200/80 bg-zinc-50/80 px-4 py-2 text-xs font-medium text-zinc-500 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            실시간 미리보기
+          </div>
+          <div
+            id="post-preview"
+            class="prose prose-zinc max-w-none flex-1 overflow-y-auto p-5 dark:prose-invert min-h-[460px] max-h-[650px]"
+          ></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 삭제 확인 모달 -->
+  <div
+    id="delete-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-5 shadow-lg dark:border-zinc-800 dark:bg-zinc-900">
+      <h3 class="text-base font-bold text-zinc-900 dark:text-zinc-100">게시글 삭제 확인</h3>
+      <p class="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+        아래 게시글을 GitHub 저장소에서 영구 삭제(커밋)합니다. 계속하시겠습니까?
+      </p>
+      <div class="mt-3 rounded-lg bg-zinc-100 p-3 text-xs dark:bg-zinc-800">
+        <div id="delete-modal-title" class="font-semibold text-zinc-900 dark:text-zinc-100"></div>
+        <div id="delete-modal-path" class="mt-1 font-mono text-[11px] text-zinc-500 dark:text-zinc-400"></div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button
+          id="delete-cancel-btn"
+          type="button"
+          class="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+        >
+          취소
+        </button>
+        <button
+          id="delete-confirm-btn"
+          type="button"
+          class="rounded-lg bg-rose-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-rose-700 disabled:opacity-50"
+        >
+          삭제하기
+        </button>
+      </div>
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  @reference "../../styles/global.css";
+  .md-tool-btn {
+    @apply rounded px-2 py-1 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100;
+  }
+</style>
+
+<script>
+  import { initAdminApp } from '../../lib/admin/adminApp';
+  initAdminApp();
+</script>
