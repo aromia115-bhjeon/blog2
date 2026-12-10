@@ -1,0 +1,125 @@
+---
+import '../styles/global.css';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import { SITE_TITLE, SITE_DESCRIPTION, withBase } from '../lib/posts';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = SITE_DESCRIPTION } = Astro.props;
+const pageTitle = title ? `${title} | ${SITE_TITLE}` : SITE_TITLE;
+const canonicalURL = new URL(Astro.url.pathname, Astro.site);
+const currentPath = Astro.url.pathname;
+
+const navItems = [
+  { label: '글', href: withBase('/posts/') },
+  { label: '카테고리', href: withBase('/categories/') },
+  { label: '태그', href: withBase('/tags/') },
+  { label: '검색', href: withBase('/search/') },
+  { label: '소개', href: withBase('/about/') },
+];
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+    <link
+      rel="alternate"
+      type="application/rss+xml"
+      title={SITE_TITLE}
+      href={withBase('/rss.xml')}
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+
+    <!-- Pretendard Webfont -->
+    <link
+      rel="stylesheet"
+      as="style"
+      crossorigin
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+
+    <!-- Prevent dark-mode flash -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (stored === 'dark' || (!stored && prefersDark)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body class="antialiased selection:bg-zinc-200 dark:selection:bg-zinc-700">
+    <header class="border-b border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="mx-auto flex max-w-3xl items-center justify-between px-5 py-4">
+        <a
+          href={withBase('/')}
+          class="text-lg font-semibold tracking-tight text-zinc-900 hover:opacity-80 dark:text-zinc-100"
+        >
+          {SITE_TITLE}
+        </a>
+
+        <nav class="flex items-center gap-4 text-sm sm:gap-5">
+          {
+            navItems.map((item) => {
+              const isActive = currentPath.startsWith(item.href);
+              return (
+                <a
+                  href={item.href}
+                  class:list={[
+                    'transition-colors hover:text-zinc-900 dark:hover:text-zinc-100',
+                    isActive
+                      ? 'font-medium text-zinc-900 dark:text-zinc-100'
+                      : 'text-zinc-500 dark:text-zinc-400',
+                  ]}
+                >
+                  {item.label}
+                </a>
+              );
+            })
+          }
+          <ThemeToggle />
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-3xl flex-1 px-5 py-10">
+      <slot />
+    </main>
+
+    <footer class="border-t border-zinc-200/80 dark:border-zinc-800/80">
+      <div class="mx-auto flex max-w-3xl flex-col items-center justify-between gap-2 px-5 py-6 text-xs text-zinc-500 sm:flex-row dark:text-zinc-400">
+        <p>© {new Date().getFullYear()} {SITE_TITLE}. All rights reserved.</p>
+        <div class="flex items-center gap-4">
+          <a href={withBase('/rss.xml')} class="hover:text-zinc-900 dark:hover:text-zinc-100">
+            RSS
+          </a>
+          <a
+            href="https://github.com/aromia115-bhjeon/blog2"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-zinc-900 dark:hover:text-zinc-100"
+          >
+            GitHub
+          </a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>

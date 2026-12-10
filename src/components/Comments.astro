@@ -1,0 +1,77 @@
+---
+// Giscus 댓글 설정: https://giscus.app/ko 에서 저장소(aromia115-bhjeon/blog2)를 연결한 뒤
+// 발급받은 repo-id와 category-id를 아래 상수에 입력하세요.
+const GISCUS_REPO = 'aromia115-bhjeon/blog2';
+const GISCUS_REPO_ID = "R_kgDOWNmZqg";
+const GISCUS_CATEGORY = 'Announcements';
+const GISCUS_CATEGORY_ID = "DIC_kwDOWNmZqs4DNGdw";
+const isConfigured = Boolean(GISCUS_REPO_ID && GISCUS_CATEGORY_ID);
+---
+
+
+<section class="mt-10 border-t border-zinc-200/80 pt-8 dark:border-zinc-800/80">
+  <h2 class="mb-4 text-base font-semibold text-zinc-900 dark:text-zinc-100">댓글</h2>
+
+  {
+    isConfigured ? (
+      <div
+        id="giscus-container"
+        data-repo={GISCUS_REPO}
+        data-repo-id={GISCUS_REPO_ID}
+        data-category={GISCUS_CATEGORY}
+        data-category-id={GISCUS_CATEGORY_ID}
+      />
+    ) : (
+      <p class="rounded-lg border border-dashed border-zinc-300 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
+        댓글 기능을 활성화하려면{' '}
+        <a
+          href="https://giscus.app/ko"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline hover:text-zinc-800 dark:hover:text-zinc-200"
+        >
+          giscus.app
+        </a>
+        에서 <code>{GISCUS_REPO}</code>의 repo-id / category-id를 발급받아{' '}
+        <code>src/components/Comments.astro</code>에 입력해 주세요.
+      </p>
+    )
+  }
+</section>
+
+<script is:inline>
+  (function () {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    const getTheme = () =>
+      document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.setAttribute('data-repo', container.dataset.repo || '');
+    script.setAttribute('data-repo-id', container.dataset.repoId || '');
+    script.setAttribute('data-category', container.dataset.category || '');
+    script.setAttribute('data-category-id', container.dataset.categoryId || '');
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'bottom');
+    script.setAttribute('data-theme', getTheme());
+    script.setAttribute('data-lang', 'ko');
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+    container.appendChild(script);
+
+    window.addEventListener('theme-change', (e) => {
+      const iframe = document.querySelector('iframe.giscus-frame');
+      if (!iframe || !iframe.contentWindow) return;
+      const theme = e.detail?.theme === 'dark' ? 'dark' : 'light';
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme } } },
+        'https://giscus.app'
+      );
+    });
+  })();
+</script>

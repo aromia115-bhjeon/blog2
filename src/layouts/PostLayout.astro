@@ -1,0 +1,112 @@
+---
+import type { MarkdownHeading } from 'astro';
+import BaseLayout from './BaseLayout.astro';
+import TableOfContents from '../components/TableOfContents.astro';
+import PostEngagement from '../components/PostEngagement.astro';
+import Comments from '../components/Comments.astro';
+import { formatDate, withBase, type PostEntry } from '../lib/posts';
+
+interface Props {
+  post: PostEntry;
+  headings: MarkdownHeading[];
+}
+
+const { post, headings } = Astro.props;
+const { title, description, pubDate, updatedDate, category, tags } = post.data;
+---
+
+<BaseLayout title={title} description={description}>
+  <article data-pagefind-body>
+    <header class="mb-8 border-b border-zinc-200/80 pb-6 dark:border-zinc-800/80">
+      <div class="flex flex-wrap items-center gap-2 text-xs text-zinc-500 dark:text-zinc-400">
+        <a
+          href={withBase(`/categories/${encodeURIComponent(category)}/`)}
+          class="rounded bg-zinc-100 px-2 py-0.5 font-medium text-zinc-700 hover:bg-zinc-200 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+        >
+          {category}
+        </a>
+        <span>·</span>
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+        {
+          updatedDate && (
+            <span class="text-zinc-400 dark:text-zinc-500">
+              (수정 {formatDate(updatedDate)})
+            </span>
+          )
+        }
+      </div>
+
+      <h1 class="mt-3 text-2xl font-bold tracking-tight text-zinc-900 sm:text-3xl dark:text-zinc-100">
+        {title}
+      </h1>
+
+      <p class="mt-2 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
+        {description}
+      </p>
+
+      {
+        tags.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2">
+            {tags.map((tag) => (
+              <a
+                href={withBase(`/tags/${encodeURIComponent(tag)}/`)}
+                class="text-xs text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )
+      }
+    </header>
+
+    <TableOfContents headings={headings} />
+
+    <div
+      id="article-content"
+      class="prose prose-zinc max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-blue-600 dark:prose-a:text-blue-400 prose-pre:border prose-pre:border-zinc-200/80 dark:prose-pre:border-zinc-800"
+    >
+      <slot />
+    </div>
+  </article>
+
+  <PostEngagement slug={post.id} />
+  <Comments />
+
+  <script is:inline>
+    (function () {
+      const container = document.getElementById('article-content');
+      if (!container) return;
+
+      const blocks = container.querySelectorAll('pre');
+      blocks.forEach((pre) => {
+        if (pre.parentElement?.classList.contains('code-block-wrapper')) return;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'code-block-wrapper';
+        pre.parentNode?.insertBefore(wrapper, pre);
+        wrapper.appendChild(pre);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'copy-code-btn';
+        btn.textContent = '복사';
+
+        btn.addEventListener('click', async () => {
+          const code = pre.querySelector('code')?.innerText ?? pre.innerText;
+          try {
+            await navigator.clipboard.writeText(code);
+            btn.textContent = '복사됨';
+            setTimeout(() => {
+              btn.textContent = '복사';
+            }, 1800);
+          } catch {
+            btn.textContent = '실패';
+          }
+        });
+
+        wrapper.appendChild(btn);
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE_TITLE } from '../lib/posts';
+---
+
+<BaseLayout title="소개" description={`${SITE_TITLE}에 대한 소개입니다.`}>
+  <article class="prose prose-zinc max-w-none dark:prose-invert">
+    <h1>소개</h1>
+    <p>
+      안녕하세요! <strong>{SITE_TITLE}</strong>은 일상에서 마주친 생각, 짧은 에세이, 그리고
+      취미로 배우고 기록하는 것들을 모아두는 개인 블로그입니다.
+    </p>
+    <h2>이 블로그에 대하여</h2>
+    <ul>
+      <li><strong>일상</strong>: 하루의 기록과 소소한 메모</li>
+      <li><strong>에세이</strong>: 조금 더 천천히 정리한 생각들</li>
+      <li><strong>취미</strong>: 읽고, 만들고, 경험하며 배운 것들</li>
+    </ul>
+    <p>
+      방문해 주셔서 감사합니다. 글 아래의 댓글이나 좋아요로 편하게 흔적을 남겨주세요.
+    </p>
+  </article>
+</BaseLayout>

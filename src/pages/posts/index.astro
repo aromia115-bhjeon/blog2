@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getPublishedPosts } from '../../lib/posts';
+
+const posts = await getPublishedPosts();
+---
+
+<BaseLayout title="글 목록" description="Shine's Log에 작성된 모든 글 목록입니다.">
+  <header class="mb-6 border-b border-zinc-200/80 pb-4 dark:border-zinc-800/80">
+    <h1 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+      모든 글 <span class="text-base font-normal text-zinc-400">({posts.length})</span>
+    </h1>
+  </header>
+
+  <div>
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+</BaseLayout>
